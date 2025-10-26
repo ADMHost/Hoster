@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nebulatrade — AI Crypto Trading Bot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#070b18;--surface:#0b1224;--card:#0f172a;--muted:#9aa4bf;--accent:#7c5cff;--accent2:#3bd3ff;--glass:rgba(255,255,255,0.06);
+      --success:#12b886;--danger:#ff5c7c;--white:#eaf0ff;--ink:#e6ebff;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Arial,sans-serif;margin:0;background:radial-gradient(1200px 600px at 10% -10%, rgba(124,92,255,0.18), transparent),linear-gradient(180deg,#081224 0%, #081426 55%, #070b18 100%);color:var(--white);min-height:100vh}
+    a{color:inherit}
+    .container{max-width:1180px;margin:0 auto;padding:28px}
+    header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg, rgba(7,11,24,0.85), rgba(7,11,24,0.65));backdrop-filter:blur(8px);} 
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 28px}
+    .logo{display:flex;align-items:center;gap:14px}
+    .logo svg{width:48px;height:48px}
+    h1.site-title{font-size:20px;margin:0}
+    .nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-weight:700}
+    .nav a.active{color:#fff}
+
+    .view{display:none}
+    .view.active{display:block}
+
+    /* Cards & layout */
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.03), transparent);border-radius:18px;padding:32px;box-shadow:0 20px 70px rgba(2,6,23,0.55);border:1px solid rgba(255,255,255,0.05)}
+    .section{margin-top:28px}
+    .lead{color:var(--ink);opacity:0.95;line-height:1.7;max-width:72ch}
+
+    /* HOME */
+    .hero{display:block;margin-top:40px}
+    .hero-title{font-size:40px;line-height:1.15;margin:0 0 12px 0;letter-spacing:-0.02em}
+    .hero-sub{font-size:16px}
+    .cta-row{display:flex;gap:12px;margin-top:16px}
+
+    .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+    .pillar{background:var(--glass);padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.06)}
+    .pillar h4{margin:0 0 6px 0}
+
+    .band{margin-top:22px;padding:18px;border-radius:16px;background:linear-gradient(90deg, rgba(124,92,255,0.08), rgba(59,211,255,0.08));border:1px solid rgba(255,255,255,0.06)}
+    .kpis{display:flex;gap:12px;flex-wrap:wrap}
+    .chip{padding:10px 12px;border-radius:999px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);font-weight:700}
+
+    details summary{cursor:pointer;list-style:none}
+    details summary::-webkit-details-marker{display:none}
+    details summary{display:flex;align-items:center;gap:10px;padding:10px 0}
+    details[open] .caret{transform:rotate(90deg)}
+    .caret{transition:transform .2s ease}
+
+    /* Pricing */
+    .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+    .price{padding:22px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border:1px solid rgba(255,255,255,0.06);position:relative}
+    .price h3{margin:0 0 8px 0}
+    .price .amount{font-size:24px;font-weight:800}
+    .price ul{margin:12px 0 10px 18px;color:var(--muted)}
+    .bought{display:inline-block;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);padding:6px 8px;border-radius:8px;font-size:12px;color:var(--ink)}
+    .price .cta{display:inline-block;margin-top:12px;padding:10px 12px;border-radius:10px;background:linear-gradient(90deg, var(--accent), var(--accent2));color:white;text-decoration:none;font-weight:800}
+
+    /* Forms */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-row{display:flex;gap:10px}
+    .input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:var(--white)}
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+    .small{font-size:13px;color:var(--muted)}
+    .btn{background:linear-gradient(90deg, var(--accent), var(--accent2));border:none;color:white;padding:12px 14px;border-radius:12px;font-weight:800;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.12)}
+
+    /* Footer */
+    footer{margin-top:42px;color:var(--muted);padding:24px}
+
+    /* Responsive */
+    @media (max-width:1060px){
+      .pillars{grid-template-columns:1fr}
+      .pricing-grid{grid-template-columns:1fr}
+      .form-grid{grid-template-columns:1fr}
+      .nav a{margin-left:12px}
+      .hero-title{font-size:32px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav container">
+      <div class="logo" onclick="route('/')" style="cursor:pointer">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+          <defs>
+            <linearGradient id="g" x1="0" x2="1">
+              <stop offset="0" stop-color="#7c5cff"/>
+              <stop offset="1" stop-color="#3bd3ff"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="64" height="64" rx="12" fill="#071026"/>
+          <g transform="translate(8,8)">
+            <path d="M8 0 C 20 0, 20 24, 8 24 C -4 24, -4 0, 8 0 Z" fill="url(#g)" opacity="0.95" />
+            <circle cx="24" cy="8" r="8" fill="#0f1724" stroke="url(#g)" stroke-width="2" />
+          </g>
+        </svg>
+        <div>
+          <h1 class="site-title">Nebulatrade</h1>
+          <div style="font-size:12px;color:var(--muted)">AI Crypto Trading Bot</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#/" data-route>Home</a>
+        <a href="#/pricing" data-route>Pricing</a>
+        <a href="#/payment" data-route>Payment</a>
+        <a href="#/technology" data-route>Technology</a>
+        <a href="#/contact" data-route>Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- HOME / FRONT PAGE -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <section class="card">
+          <h2 class="hero-title">Trade smarter with autonomous AI</h2>
+          <p class="lead hero-sub">Nebulatrade scores markets using technical + on‑chain signals and applies risk‑aware sizing across BTC, ETH and majors. You keep custody — we provide the intelligence.</p>
+          <div class="cta-row">
+            <button class="btn" onclick="route('/pricing')">See pricing</button>
+            <button class="btn ghost" onclick="route('/technology')">Read technology</button>
+          </div>
+        </section>
+
+        <section class="pillars">
+          <div class="pillar">
+            <h4>Non‑custodial by design</h4>
+            <p class="small">Connect your own exchange/wallet. Keys stay with you; we only automate signals & orders.</p>
+          </div>
+          <div class="pillar">
+            <h4>Signals that adapt</h4>
+            <p class="small">Momentum, trend, mean‑reversion and on‑chain flows blend to survive regime shifts.</p>
+          </div>
+          <div class="pillar">
+            <h4>Risk controls first</h4>
+            <p class="small">Vol targeting, stop logic and exposure caps aim to smooth drawdowns and protect capital.</p>
+          </div>
+        </section>
+
+        <section class="band">
+          <div class="kpis">
+            <div class="chip">24/7 monitoring</div>
+            <div class="chip">Backtested on multi‑cycles</div>
+            <div class="chip">Transparent audit logs</div>
+            <div class="chip">Priority support (Lifetime)</div>
+          </div>
+        </section>
+
+        <section class="card section">
+          <details>
+            <summary><span class="caret">▶</span> How it works</summary>
+            <ol class="small" style="margin-top:8px">
+              <li>Connect exchanges (read/trade perms) or run locally with your wallet provider.</li>
+              <li>Engine scores markets from technical + on‑chain inputs.</li>
+              <li>Risk manager sizes positions based on volatility and exposure caps.</li>
+              <li>Orders route via your accounts — Nebulatrade never holds funds.</li>
+            </ol>
+          </details>
+          <details>
+            <summary><span class="caret">▶</span> Why this architecture?</summary>
+            <p class="small" style="margin-top:8px">Markets change regimes. A blended signal stack with risk‑aware sizing is built for robustness over curve‑fit theatrics.</p>
+          </details>
+          <details>
+            <summary><span class="caret">▶</span> Security & continuity</summary>
+            <ul class="small" style="margin-top:8px">
+              <li>API key whitelisting & IP restrictions supported.</li>
+              <li>We never take custody of funds.</li>
+              <li>Complete code transfer available <em>in the event of site closure</em>.</li>
+            </ul>
+          </details>
+        </section>
+      </div>
+    </section>
+
+    <!-- PRICING PAGE -->
+    <section id="view-pricing" class="view">
+      <div class="card">
+        <h2 style="margin:0 0 10px 0">Pricing</h2>
+        <p class="lead">Choose a plan that fits your trading. Lifetime includes all future strategy updates. Complete Code option transfers the full model and repository.</p>
+        <div class="pricing-grid">
+          <div class="price">
+            <h3>Monthly</h3>
+            <div class="amount">$200 <span style="font-weight:400">/ month</span></div>
+            <ul>
+              <li>Full bot access</li>
+              <li>Weekly strategy updates</li>
+              <li>Email support</li>
+            </ul>
+            <div class="bought" id="bought-monthly">—</div>
+            <div style="margin-top:10px"><a class="cta" href="#/payment" onclick="selectPlan('monthly')">Choose</a></div>
+          </div>
+          <div class="price">
+            <h3>Lifetime</h3>
+            <div class="amount">$1,250</div>
+            <ul>
+              <li>One-time payment</li>
+              <li>All future updates included</li>
+              <li>Priority support</li>
+            </ul>
+            <div class="bought" id="bought-lifetime">—</div>
+            <div style="margin-top:10px"><a class="cta" href="#/payment" onclick="selectPlan('lifetime')">Choose</a></div>
+          </div>
+          <div class="price">
+            <h3>Complete AI Model</h3>
+            <div class="amount">$5,000</div>
+            <ul>
+              <li>Complete source code & model weights</li>
+              <li>License: transferable in case of site closure</li>
+              <li>One-on-one handover session</li>
+            </ul>
+            <div class="bought" id="bought-complete">—</div>
+            <div style="margin-top:10px"><a class="cta" href="#/payment" onclick="selectPlan('complete')">Choose</a></div>
+          </div>
+        </div>
+        <div class="muted-box" style="margin-top:14px">
+          <strong>Note:</strong> Nebulatrade provides non‑custodial guidance and automation. For the full model purchase we include a professional transfer clause "in case of site closure" so buyers receive the entire codebase and documentation.
+        </div>
+      </div>
+    </section>
+
+    <!-- PAYMENT PAGE -->
+    <section id="view-payment" class="view">
+      <div class="card">
+        <h2 style="margin:0 0 10px 0">Payment</h2>
+        <p class="lead">Fill in the form and press <strong>Buy</strong>. Detailed off‑site crypto payment instructions will follow.</p>
+        <div class="form-grid">
+          <div>
+            <label>Full name</label>
+            <input id="pay-name" class="input" placeholder="Jane Doe" />
+          </div>
+          <div>
+            <label>Email</label>
+            <input id="pay-email" class="input" placeholder="you@company.com" />
+          </div>
+          <div>
+            <label>Password</label>
+            <input id="pay-pass" class="input" type="password" placeholder="Create a password" />
+          </div>
+          <div>
+            <label>Choose option</label>
+            <select id="pay-option" class="input">
+              <option value="">-- select --</option>
+              <option value="monthly">$200 / month</option>
+              <option value="lifetime">$1,250 - lifetime</option>
+              <option value="complete">$5,000 - Complete code</option>
+            </select>
+          </div>
+          <div style="grid-column:1 / span 2">
+            <label class="small">Accept terms</label>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+              <input id="pay-terms" type="checkbox" /> <label for="pay-terms" class="small">I accept the terms and understand this is a one-time crypto payment where applicable.</label>
+            </div>
+          </div>
+        </div>
+        <div class="muted-box" style="margin-top:10px">
+          <strong>Important:</strong> Click the <em>Buy</em> button below to receive further payment instructions. Payment is completed off-site via the crypto wallets listed in the instructions.
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px">
+          <button class="btn" id="buy-btn">Buy</button>
+          <button class="btn ghost" onclick="clearPayment()">Clear</button>
+        </div>
+        <div id="instructions-area" style="display:none" class="instructions">
+          <h4>Payment instructions</h4>
+          <ol id="instruction-list"></ol>
+          <div style="margin-top:10px">
+            <label>Enter code provided by admin</label>
+            <input id="admin-code" class="input" placeholder="Enter code and press Enter" />
+            <div class="small" style="margin-top:8px">You will receive the unlock code from the admin after sending payment and proof. Press <strong>Enter</strong> to validate the code.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECHNOLOGY PAGE -->
+    <section id="view-tech" class="view">
+      <div class="card">
+        <h2 style="margin:0 0 10px 0">Technology</h2>
+        <p class="lead">Under the hood: gradient‑boosted signal ensemble, on‑chain heuristics, and regime detection. Designed for robustness, not curve‑fit theatrics.</p>
+        <div class="pillars">
+          <div class="pillar"><h4>Signals</h4><p class="small">Momentum, trend, mean‑reversion, funding/oi shifts, liquidity sweeps.</p></div>
+          <div class="pillar"><h4>On‑chain</h4><p class="small">Active addresses, exchange flows, realized volatility.</p></div>
+          <div class="pillar"><h4>Risk</h4><p class="small">Vol targeting, Kelly bounds, portfolio heat caps.</p></div>
+        </div>
+        <div class="section">
+          <h4>Deployment modes</h4>
+          <ul>
+            <li>Cloud runner with read/trade API permissions.</li>
+            <li>Local runner on your hardware with CLI dashboard.</li>
+            <li>Full code handover (Complete AI Model option).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT PAGE -->
+    <section id="view-contact" class="view">
+      <div class="card">
+        <h2 style="margin:0 0 10px 0">Contact & Support</h2>
+        <p class="lead">Questions before you buy? Need setup help? Send us a message below or ping Telegram <strong>@NebuADM6</strong>.</p>
+        <form id="contact-form" onsubmit="return handleContact(event)">
+          <div class="form-grid">
+            <div>
+              <label>Name</label>
+              <input id="c-name" class="input" required />
+            </div>
+            <div>
+              <label>Email</label>
+              <input id="c-email" class="input" type="email" required />
+            </div>
+            <div style="grid-column:1 / span 2">
+              <label>Support message</label>
+              <textarea id="c-msg" class="input" rows="5" required placeholder="How can we help?"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px">
+            <button type="submit" class="btn">Send</button>
+            <button type="button" class="btn ghost" onclick="document.getElementById('contact-form').reset()">Clear</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center">
+      <div>&copy; Nebulatrade 2025</div>
+      <div style="color:var(--muted)">Non‑custodial by design. Always verify addresses with admin.</div>
+    </div>
+  </footer>
+
+  <!-- Toast & modal -->
+  <div id="toast" class="toast" style="position:fixed;right:24px;bottom:24px;background:#0b1220;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);box-shadow:0 8px 30px rgba(2,6,23,0.6);display:none">Sent</div>
+  <div id="modal" class="modal" onclick="closeModal(event)" style="position:fixed;left:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.6)">
+    <div class="m-card" style="background:#071026;padding:18px;border-radius:12px;max-width:420px;width:92%">
+      <div id="modal-content"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal();">OK</button></div>
+    </div>
+  </div>
+
+  <script>
+    // ---- Simple hash router (multi-page feel) ----
+    const routes = {
+      '/': 'view-home',
+      '/pricing': 'view-pricing',
+      '/payment': 'view-payment',
+      '/technology': 'view-tech',
+      '/contact': 'view-contact'
+    };
+
+    function route(path){
+      location.hash = '#' + (path.startsWith('/') ? path : '/' + path);
+    }
+
+    function setActiveLink(){
+      document.querySelectorAll('[data-route]').forEach(a=>a.classList.remove('active'));
+      const h = location.hash.replace('#','') || '/';
+      const sel = '[href="#' + h + '"]';
+      const el = document.querySelector(sel);
+      if(el) el.classList.add('active');
+      document.title = 'Nebulatrade — ' + (h === '/' ? 'Home' : h.replace('/','').replace(/^[a-z]/, c=>c.toUpperCase()));
+    }
+
+    function render(){
+      const hash = location.hash.replace('#','') || '/';
+      const viewId = routes[hash] || routes['/'];
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      setActiveLink();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    window.addEventListener('hashchange', render);
+    window.addEventListener('load', ()=>{ render(); initBoughtCounts(); attachBuy(); attachAdminCode(); });
+
+    // ---- Helper UI ----
+    function showToast(msg){
+      const t = document.getElementById('toast'); 
+      t.textContent = msg || 'Sent'; 
+      t.style.display='block';
+      setTimeout(()=>t.style.display='none',2600);
+    }
+    function showModal(html){
+      document.getElementById('modal-content').innerHTML = html; 
+      document.getElementById('modal').style.display='flex';
+    }
+    function closeModal(e){
+      if(e && e.target !== document.getElementById('modal')) return; 
+      document.getElementById('modal').style.display='none';
+    }
+
+    // ---- Contact form behaviour ----
+    function handleContact(ev){
+      ev.preventDefault();
+      ev.target.reset();
+      showToast('Sent');
+      return false;
+    }
+
+    // ---- Pricing: bought counters ----
+    function initBoughtCounts(){
+      // You can replace these with live values later
+      const counts = { monthly: 326, lifetime: 142, complete: 19 };
+      const fmt = n => new Intl.NumberFormat().format(n) + ' bought';
+      const map = [
+        ['bought-monthly', counts.monthly],
+        ['bought-lifetime', counts.lifetime],
+        ['bought-complete', counts.complete]
+      ];
+      map.forEach(([id, n])=>{ const el=document.getElementById(id); if(el) el.textContent = fmt(n); });
+    }
+
+    // ---- Payment flow ----
+    function clearPayment(){
+      ['pay-name','pay-email','pay-pass','pay-option'].forEach(id=>{ 
+        const el=document.getElementById(id); if(el) el.value=''; 
+      });
+      const terms=document.getElementById('pay-terms'); if(terms) terms.checked=false;
+      const ia=document.getElementById('instructions-area'); 
+      if(ia){ ia.style.display='none'; document.getElementById('instruction-list').innerHTML=''; }
+    }
+
+    function selectPlan(plan){
+      const el=document.getElementById('pay-option'); 
+      if(el){ el.value=plan; route('/payment'); }
+    }
+
+    function buildInstructions(){
+      const list = document.getElementById('instruction-list');
+      list.innerHTML = '';
+      const instructions = [
+        'Send the chosen amount to one of the following wallets (send the exact amount for your selected plan):',
+        '<br/>• Solana (SOL): <em>9p6rrc6HDz68veUhkPTfJ8NJJPTusDwpv32sPx3aozdk</em>',
+        '<br/>• Bitcoin (BTC): <em>bc1qnxm4e5mf3zlr0lwas8cxzs24wwu98gf7guam9d</em>',
+        '<br/>• Ethereum (ETH): <em>0x468032a6C35Cf06E33C41D8DE220c6693e3359BB</em>',
+        '<br/><br/>After you send the payment, message the admin on Telegram: <strong>@NebuADM6</strong> and include your full name, email, and proof of payment. The admin will respond with an unlock code.',
+        'Enter the unlock code in the field below once you have it. <em>Until the admin confirms your payment, your purchase will not be activated.</em>'
+      ];
+      instructions.forEach(t=>{ 
+        const li=document.createElement('li'); 
+        li.style.marginBottom='8px'; 
+        li.innerHTML = t; 
+        list.appendChild(li); 
+      });
+    }
+
+    function attachBuy(){
+      const b=document.getElementById('buy-btn');
+      if(!b) return;
+      b.addEventListener('click',()=>{
+        const name = (document.getElementById('pay-name').value||'').trim();
+        const email = (document.getElementById('pay-email').value||'').trim();
+        const pass = (document.getElementById('pay-pass').value||'').trim();
+        const option = (document.getElementById('pay-option').value||'').trim();
+        const terms = document.getElementById('pay-terms').checked;
+        if(!name || !email || !pass || !option){ showModal('<strong>Error</strong><p>Please fill all fields and select an option before proceeding.</p>'); return; }
+        if(!terms){ showModal('<strong>Error</strong><p>You must accept the terms to continue.</p>'); return; }
+        buildInstructions();
+        const ia=document.getElementById('instructions-area'); 
+        ia.style.display='block'; 
+        ia.scrollIntoView({behavior:'smooth'});
+      });
+    }
+
+    // ---- Unlock code behavior: only trigger error on Enter ----
+    function attachAdminCode(){
+      const code = document.getElementById('admin-code');
+      if(!code) return;
+      code.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          showModal('<strong>Error</strong><p>Contact admin for further instructions.</p>');
+        }
+      });
+    }
+
+    // ---- Developer smoke tests ----
+    function runSmokeTests(){
+      const results = [];
+      try {
+        results.push(['routes-home', routes['/'] === 'view-home']);
+        results.push(['routes-payment', routes['/payment'] === 'view-payment']);
+        buildInstructions();
+        const items = document.querySelectorAll('#instruction-list li');
+        results.push(['instructions-count-gt0', items.length > 0]);
+        clearPayment();
+        const b=document.getElementById('buy-btn');
+        let blocked=false; const origShowModal = showModal; window.showModal = function(){ blocked=true; };
+        b.click(); window.showModal = origShowModal;
+        results.push(['buy-blocks-when-missing-fields', blocked === true]);
+        const form = document.getElementById('contact-form');
+        document.getElementById('c-name').value = 'Test';
+        document.getElementById('c-email').value = 't@example.com';
+        document.getElementById('c-msg').value = 'hi';
+        const ev = new Event('submit'); form.dispatchEvent(ev);
+        results.push(['contact-cleared', !document.getElementById('c-name').value && !document.getElementById('c-email').value && !document.getElementById('c-msg').value]);
+        initBoughtCounts();
+        const bm = document.getElementById('bought-monthly').textContent.toLowerCase();
+        results.push(['bought-has-number', /bought/.test(bm) && /[0-9]/.test(bm)]);
+        attachAdminCode();
+        const code = document.getElementById('admin-code');
+        let triggered = 0; const orig = showModal; window.showModal = ()=>{ triggered++; };
+        code.dispatchEvent(new KeyboardEvent('keydown', {key:'a'}));
+        code.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter'}));
+        window.showModal = orig;
+        results.push(['admin-code-enter-only', triggered === 1]);
+      } catch (e){
+        results.push(['exception', false, e.message]);
+      }
+      console.table(results.map(([name, ok, extra])=>({test:name, ok, extra: extra||''})));
+      return results;
+    }
+    window.runSmokeTests = runSmokeTests;
+  </script>
+</body>
+</html>
